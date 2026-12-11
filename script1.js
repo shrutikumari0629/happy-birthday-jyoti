@@ -50,6 +50,7 @@ function openSurprise() {
   document.getElementById("finale").classList.add("hidden");
   document.getElementById("slideshow").classList.remove("hidden");
   buildDots();
+  photos.forEach(p => { new Image().src = p; });
   index = 0;
   showSlide();
 }
@@ -59,30 +60,46 @@ function buildDots() {
   dots.innerHTML = "";
   photos.forEach(() => dots.appendChild(document.createElement("span")));
 }
+let timer = null;   // agar upar pehle se "let timer" likha hai, to yeh line mat likhna
+
+function nextSlide() {
+  index++;
+  if (index < photos.length) showSlide();
+  else showFinale();
+}
 
 function showSlide() {
   const img = document.getElementById("slide");
   const cap = document.getElementById("caption");
 
+  clearTimeout(timer);                 // purana timer band, double timer nahi
   img.classList.remove("show");
   cap.classList.remove("show");
 
   setTimeout(() => {
-    img.src = photos[index];
-    cap.textContent = captions[index] || "";
-    img.classList.add("show");
-    cap.classList.add("show");
-    document.querySelectorAll("#dots span").forEach((d, i) => {
-      d.classList.toggle("active", i <= index);
-    });
-  }, 600);
+    const pre = new Image();
 
-  timer = setTimeout(() => {
-    index++;
-    if (index < photos.length) showSlide();
-    else showFinale();
-  }, SLIDE_TIME);
+    pre.onload = () => {               // photo pehle load hogi, phir hi dikhegi
+      img.src = photos[index];
+      cap.textContent = captions[index] || "";
+      document.querySelectorAll("#dots span").forEach((d, i) => {
+        d.classList.toggle("active", i <= index);
+      });
+      img.classList.add("show");
+      cap.classList.add("show");
+
+      timer = setTimeout(nextSlide, SLIDE_TIME);   // timer ab photo dikhne ke baad shuru
+    };
+
+    pre.onerror = () => {              // photo na mile to atke bina agli pe jao
+      console.error("Photo nahi mili:", photos[index]);
+      nextSlide();
+    };
+
+    pre.src = photos[index];
+  }, 600);
 }
+
 
 function showFinale() {
   document.getElementById("slideshow").classList.add("hidden");
