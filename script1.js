@@ -75,7 +75,7 @@ function showSlide() {
     document.querySelectorAll("#dots span").forEach((d, i) => {
       d.classList.toggle("active", i <= index);
     });
-  }, 400);
+  }, 600);
 
   timer = setTimeout(() => {
     index++;
