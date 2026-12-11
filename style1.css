@@ -75,14 +75,17 @@ button:hover {
   height: 100%;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 0.6s ease;
+  transform: scale(1);
+  /* fade-out ke baad hi zoom reset hoga, beech mein jhatka nahi */
+  transition: opacity 0.6s ease, transform 0s linear 0.6s;
+  will-change: opacity, transform;
 }
 
 #slide.show {
   opacity: 1;
-  animation: zoomSlow 3.4s ease-out forwards;
+  transform: scale(1.1);
+  transition: opacity 0.6s ease, transform 3.4s ease-out;
 }
-
 #caption {
   margin-top: 20px;
   font-style: italic;
